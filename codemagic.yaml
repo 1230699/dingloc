@@ -1,0 +1,41 @@
+workflows:
+  ios-unsigned-ipa:
+    name: iOS Unsigned IPA (Dingloc)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: 检查/安装 XcodeGen
+        script: |
+          if ! command -v xcodegen &> /dev/null; then
+            brew install xcodegen
+          fi
+      - name: 生成 Xcode 工程
+        script: xcodegen generate
+      - name: 编译 Release（不签名）
+        script: |
+          xcodebuild -project Reloc.xcodeproj \
+            -scheme Reloc \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+      - name: 打包 IPA
+        script: |
+          APP_PATH=$(find build/DerivedData -name "*.app" -type d | head -n 1)
+          echo "找到 App：$APP_PATH"
+          mkdir -p build/Payload
+          cp -r "$APP_PATH" build/Payload/
+          cd build && zip -r Dingloc_unsigned.ipa Payload
+    artifacts:
+      - build/Dingloc_unsigned.ipa
