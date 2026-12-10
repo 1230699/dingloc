@@ -877,7 +877,7 @@ public enum RelocBackupCodec {
         filenameDateFormatterLock.lock()
         let stamp = filenameDateFormatter.string(from: date)
         filenameDateFormatterLock.unlock()
-        let filename = "Reloc_Backup_\(stamp).json"
+        let filename = "Dingloc_Backup_\(stamp).json"
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("RelocBackupExport", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent(filename)

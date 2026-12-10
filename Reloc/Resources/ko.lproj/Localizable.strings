@@ -238,7 +238,7 @@
 "backup.action.import" = "백업 가져오기 (JSON)";
 "backup.action.import_any" = "백업 또는 GPX 가져오기";
 "backup.export.summary" = "즐겨찾기 %d개 · 경로 %d개";
-"backup.import.subtitle" = "Reloc JSON 백업 및 표준 GPX 파일 지원";
+"backup.import.subtitle" = "Dingloc JSON 백업 및 표준 GPX 파일 지원";
 "backup.import.success" = "가져오기 완료: 즐겨찾기 %d개, 경로 %d개 추가됨.";
 "backup.import.success_with_updates" = "가져오기 완료: 즐겨찾기 %d개, 경로 %d개 추가됨 (%d개 업데이트됨).";
 "backup.error.unreadable" = "선택한 백업 파일을 읽을 수 없습니다.";
@@ -288,7 +288,7 @@
 "logs.telemetry.hint" = "오른쪽 상단의 '측정 시작'을 눌러 iOS sourceInformation 플래그를 실시간으로 확인하세요.";
 
 /* PiP 위치 새로고침 안내 */
-"pip.header" = "Reloc · 위치 새로고침";
+"pip.header" = "Dingloc · 위치 새로고침";
 "pip.step_badge" = "단계 %d/3 · 실시간";
 "pip.preparing.headline" = "위치 새로고침 준비 중…";
 "pip.preparing.subtitle" = "플로팅 안내에 따라 위치 서비스를 껐다 켜주세요";

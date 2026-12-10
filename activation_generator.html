@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dingloc 激活码生成器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a56db 0%, #06b6d4 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .logo {
+    width: 64px; height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1a56db, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 32px; font-weight: 800;
+  }
+  h1 { font-size: 22px; text-align: center; color: #111827; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #6b7280; font-size: 13px; margin-bottom: 28px; }
+  label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px; }
+  input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 18px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 1px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: #1a56db; }
+  #deviceId { text-transform: uppercase; }
+  .btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 15px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #1a56db, #06b6d4);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.98); opacity: .9; }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .result {
+    display: none;
+    margin-top: 24px;
+    padding: 20px;
+    background: #f0f9ff;
+    border: 2px dashed #06b6d4;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .result.show { display: block; }
+  .result-label { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+  .code {
+    font-size: 24px;
+    font-weight: 700;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    color: #1a56db;
+    letter-spacing: 2px;
+    word-break: break-all;
+  }
+  .copy-btn {
+    margin-top: 12px;
+    padding: 10px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a56db;
+    background: #fff;
+    border: 2px solid #1a56db;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .copy-btn:active { background: #eff6ff; }
+  .error {
+    display: none;
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 14px;
+    text-align: center;
+  }
+  .error.show { display: block; }
+  .toast {
+    position: fixed;
+    top: 24px; left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    transition: transform .3s;
+    z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .tip { margin-top: 24px; font-size: 12px; color: #9ca3af; text-align: center; line-height: 1.6; }
+  #generatorView { display: none; }
+  .lock-icon { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="toast" id="toast">已复制</div>
+
+<!-- 解锁界面 -->
+<div class="card" id="lockView">
+  <div class="logo">D</div>
+  <h1>Dingloc 激活码生成器</h1>
+  <p class="subtitle">请输入访问密码</p>
+
+  <label for="password">访问密码</label>
+  <input id="password" type="password" placeholder="请输入密码" autocomplete="off">
+
+  <button class="btn" id="unlockBtn">解锁</button>
+  <div class="error" id="lockError"></div>
+</div>
+
+<!-- 生成器界面 -->
+<div class="card" id="generatorView">
+  <div class="logo">D</div>
+  <h1>Dingloc 激活码生成器</h1>
+  <p class="subtitle">输入用户发来的设备ID，生成对应激活码</p>
+
+  <label for="deviceId">设备ID</label>
+  <input id="deviceId" type="text" placeholder="XXXX-XXXX-XXXX-XXXX"
+         maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false">
+
+  <button class="btn" id="genBtn">生成激活码</button>
+
+  <div class="error" id="error"></div>
+
+  <div class="result" id="result">
+    <div class="result-label">激活码</div>
+    <div class="code" id="code"></div>
+    <button class="copy-btn" id="copyBtn">复制激活码</button>
+  </div>
+
+  <p class="tip">激活码与设备绑定，仅该设备可用<br>同一设备ID生成的激活码始终相同</p>
+</div>
+
+<script>
+// ===== 加密的密钥（AES-GCM + PBKDF2，需访问密码才能解密）=====
+// 源码中不含明文密钥，查看源码也无法生成激活码
+const ENCRYPTED = {
+  salt: "AeDaEGyu+efTWaK6CeBrUg==",
+  iv: "CBRGn3nVrslgwwvR",
+  ciphertext: "KFvN+1IOvDOCTeez9+VmpuwgKaI9AM+W3I6w7Jq6UghmXZV5dlKR"
+};
+
+let SECRET_KEY = null; // 解锁后才有值
+
+const b64ToBuf = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+async function unlockWithPassword(password) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBuf(ENCRYPTED.salt), iterations: 100000, hash: 'SHA-256' },
+    baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+  );
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBuf(ENCRYPTED.iv) },
+    key, b64ToBuf(ENCRYPTED.ciphertext)
+  );
+  return new TextDecoder().decode(plain);
+}
+
+// ===== 解锁逻辑 =====
+const lockView = document.getElementById('lockView');
+const generatorView = document.getElementById('generatorView');
+const pwInput = document.getElementById('password');
+const unlockBtn = document.getElementById('unlockBtn');
+const lockError = document.getElementById('lockError');
+
+unlockBtn.addEventListener('click', async () => {
+  lockError.classList.remove('show');
+  unlockBtn.disabled = true;
+  unlockBtn.textContent = '解锁中...';
+  try {
+    SECRET_KEY = await unlockWithPassword(pwInput.value);
+    lockView.style.display = 'none';
+    generatorView.style.display = 'block';
+    document.getElementById('deviceId').focus();
+  } catch {
+    lockError.textContent = '密码错误，请重试';
+    lockError.classList.add('show');
+  }
+  unlockBtn.disabled = false;
+  unlockBtn.textContent = '解锁';
+});
+
+pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') unlockBtn.click(); });
+
+// ===== 生成器逻辑 =====
+const input = document.getElementById('deviceId');
+const genBtn = document.getElementById('genBtn');
+const resultBox = document.getElementById('result');
+const codeEl = document.getElementById('code');
+const errorEl = document.getElementById('error');
+const copyBtn = document.getElementById('copyBtn');
+const toast = document.getElementById('toast');
+
+// 输入自动格式化为 XXXX-XXXX-XXXX-XXXX
+input.addEventListener('input', () => {
+  const clean = input.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 16).toUpperCase();
+  input.value = clean.replace(/(.{4})(?=.)/g, '$1-');
+  errorEl.classList.remove('show');
+});
+
+// 核心算法：HMAC-SHA256(key=SECRET, msg=16位设备ID+SECRET)，取前16位十六进制
+// 与 iOS 端 ActivationManager.swift、Python 端 activation_generator.py 完全一致
+async function generateCode(deviceId) {
+  const clean = deviceId.replace(/[-\s]/g, '').toUpperCase();
+  if (clean.length !== 16) {
+    throw new Error('设备ID必须是 16 位字符（格式：XXXX-XXXX-XXXX-XXXX）');
+  }
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw', enc.encode(SECRET_KEY),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(clean + SECRET_KEY));
+  const hex = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const code = hex.slice(0, 16).toUpperCase();
+  return code.replace(/(.{4})(?=.)/g, '$1-');
+}
+
+genBtn.addEventListener('click', async () => {
+  errorEl.classList.remove('show');
+  try {
+    const code = await generateCode(input.value);
+    codeEl.textContent = code;
+    resultBox.classList.add('show');
+  } catch (e) {
+    errorEl.textContent = e.message;
+    errorEl.classList.add('show');
+    resultBox.classList.remove('show');
+  }
+});
+
+input.addEventListener('keydown', e => { if (e.key === 'Enter') genBtn.click(); });
+
+copyBtn.addEventListener('click', async () => {
+  const text = codeEl.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1500);
+});
+</script>
+</body>
+</html>

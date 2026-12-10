@@ -238,7 +238,7 @@
 "backup.action.import" = "バックアップを読み込む（JSON）";
 "backup.action.import_any" = "バックアップ／GPXを読み込む";
 "backup.export.summary" = "場所 %d件 · ルート %d件";
-"backup.import.subtitle" = "Reloc JSONバックアップ・GPXファイル対応";
+"backup.import.subtitle" = "Dingloc JSONバックアップ・GPXファイル対応";
 "backup.import.success" = "読み込み完了：場所 %d件、ルート %d件を追加しました。";
 "backup.import.success_with_updates" = "読み込み完了：場所 %d件、ルート %d件を追加（%d件を更新）しました。";
 "backup.error.unreadable" = "選択したバックアップファイルを読み込めませんでした。";
@@ -288,7 +288,7 @@
 "logs.telemetry.hint" = "上の「計測開始」をタップすると、iOSのsourceInformationフラグをリアルタイムで確認できます。";
 
 /* PiP Location Refresh Guide */
-"pip.header" = "Reloc · 位置情報更新";
+"pip.header" = "Dingloc · 位置情報更新";
 "pip.step_badge" = "手順 %d/3 · 監視中";
 "pip.preparing.headline" = "位置情報の更新を準備中…";
 "pip.preparing.subtitle" = "ガイドに沿って位置情報サービスを切り替えてください";
@@ -429,7 +429,7 @@
 
 /* 拡張ショートカット */
 "intent.error.invalid_coordinate" = "座標が無効です。緯度は -90〜90、経度は -180〜180 の範囲で入力してください。";
-"intent.error.route_not_found" = "保存済みルートが見つかりません。先に Reloc でルートを保存してください。";
+"intent.error.route_not_found" = "保存済みルートが見つかりません。先に Dingloc でルートを保存してください。";
 "intent.entity.route" = "保存済みルート";
 "intent.param.route" = "保存済みルート";
 "intent.param.show_refresh_guide" = "PiP リフレッシュ案内を表示";
