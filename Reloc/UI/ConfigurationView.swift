@@ -11,6 +11,44 @@ struct ConfigurationView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // 授权信息（未激活时点击可唤起激活弹窗）
+                Section {
+                    Button {
+                        if !viewModel.isAppActivated {
+                            RelocTheme.hapticLight()
+                            viewModel.presentActivation()
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: viewModel.isAppActivated ? "checkmark.seal.fill" : "lock.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(viewModel.isAppActivated ? RelocTheme.emerald : RelocTheme.amber)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("授权到期时间")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text(viewModel.isAppActivated ? "永久授权用户" : "暂未激活 · 点击激活")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(viewModel.isAppActivated ? RelocTheme.emerald : RelocTheme.amber)
+                            }
+                            Spacer()
+                            if !viewModel.isAppActivated {
+                                Image(systemName: "chevron.forward")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                    .tint(.primary)
+                } header: {
+                    Text("授权信息")
+                } footer: {
+                    Text(viewModel.isAppActivated
+                         ? "本设备已获得永久使用授权，无到期时间。"
+                         : "当前为预览模式，可浏览全部界面；激活后即可使用定位功能。")
+                }
+
                 Section {
                     Stepper(value: $viewModel.intervalSeconds, in: 1.0...10.0, step: 0.5) {
                         Label {

@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct ActivationView: View {
+    @Environment(\.dismiss) private var dismiss
     @State private var activationCode: String = ""
     @State private var showError: Bool = false
     @State private var errorMessage: String = ""
     @State private var isActivating: Bool = false
-    @Binding var isActivated: Bool
 
     private let deviceID = DeviceIdentifier.shared.getFormattedDeviceID()
 
@@ -45,7 +45,7 @@ struct ActivationView: View {
                             Text("激活 Dingloc")
                                 .font(.system(size: 32, weight: .bold))
 
-                            Text("需要激活码才能使用此应用")
+                            Text("激活后即可解锁定位功能")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         }
@@ -144,6 +144,15 @@ struct ActivationView: View {
                         .disabled(activationCode.isEmpty || isActivating)
                         .padding(.horizontal)
 
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text("先逛逛，暂不激活")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        }
+                        .padding(.top, 4)
+
                         Spacer()
                     }
                     .padding()
@@ -192,9 +201,10 @@ struct ActivationView: View {
         // 模拟网络延迟（增强用户体验）
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             if ActivationManager.shared.validateActivationCode(activationCode) {
-                // 激活成功
-                withAnimation {
-                    isActivated = true
+                // 激活成功：刷新全局激活状态并关闭弹窗（横幅消失、按钮解锁）
+                Task { @MainActor in
+                    RelocViewModel.shared.refreshActivationStatus()
+                    dismiss()
                 }
 
                 // 触觉反馈
@@ -217,5 +227,5 @@ struct ActivationView: View {
 }
 
 #Preview {
-    ActivationView(isActivated: .constant(false))
+    ActivationView()
 }

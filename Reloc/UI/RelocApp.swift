@@ -32,20 +32,57 @@ struct RelocApp: App {
 struct ContentView: View {
     @ObservedObject var viewModel: RelocViewModel
     @Environment(\.scenePhase) private var scenePhase
-    @State private var isActivated: Bool = ActivationManager.shared.isActivated()
 
     var body: some View {
-        Group {
-            if isActivated {
-                mainContent
-            } else {
-                ActivationView(isActivated: $isActivated)
+        // 未激活也展示完整主界面（预览模式），仅锁定功能按钮并常驻顶部横幅
+        VStack(spacing: 0) {
+            if !viewModel.isAppActivated {
+                previewBanner
             }
+            mainContent
+                .frame(maxHeight: .infinity)
+        }
+        .sheet(isPresented: $viewModel.showActivationSheet) {
+            ActivationView()
         }
         .onAppear {
-            // 检查激活状态
-            isActivated = ActivationManager.shared.isActivated()
+            viewModel.refreshActivationStatus()
         }
+        .relocOnChange(of: scenePhase) { phase in
+            if phase == .active {
+                viewModel.refreshActivationStatus()
+            }
+        }
+    }
+
+    /// 未激活时常驻顶部的预览提示横幅，点击唤起激活弹窗
+    private var previewBanner: some View {
+        Button {
+            viewModel.presentActivation()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "lock.circle.fill")
+                    .font(.title3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("预览模式 · 暂未激活")
+                        .font(.subheadline.weight(.semibold))
+                    Text("可浏览全部界面，激活后解锁定位功能")
+                        .font(.caption)
+                }
+                Spacer(minLength: 6)
+                Text("去激活")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.25))
+                    .clipShape(Capsule())
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(RelocTheme.amber)
+        }
+        .buttonStyle(.plain)
     }
 
     private var mainContent: some View {

@@ -18,6 +18,12 @@ public enum InjectionPhase: Equatable, Sendable {
 public final class RelocViewModel: ObservableObject {
     public static let shared = RelocViewModel()
 
+    // MARK: - Activation / Preview Mode
+    /// 应用是否已激活。未激活时仍允许用户浏览界面（预览模式），但禁止启动定位会话。
+    @Published public var isAppActivated: Bool = false
+    /// 全局激活弹窗开关，任意界面都可通过 presentActivation() 唤起。
+    @Published public var showActivationSheet: Bool = false
+
     public let store = CredentialStore()
     public let coreLocation = LiveCoreLocationMonitor()
     private let keepAlive = BackgroundKeepAlive()
@@ -368,6 +374,7 @@ public final class RelocViewModel: ObservableObject {
     }
 
     public init() {
+        self.isAppActivated = ActivationManager.shared.isActivated()
         self.intervalSeconds = store.intervalSeconds
         self.durationSeconds = store.durationSeconds
         self.gcj02CorrectionEnabled = store.gcj02CorrectionEnabled
@@ -1924,9 +1931,29 @@ public final class RelocViewModel: ObservableObject {
         mfiSigner != nil && !snapshot.isRunning
     }
 
+    // MARK: - Activation Helpers
+
+    /// 从 Keychain 重新读取激活状态（激活成功后、App 回到前台时调用）
+    public func refreshActivationStatus() {
+        let latest = ActivationManager.shared.isActivated()
+        if isAppActivated != latest {
+            isAppActivated = latest
+        }
+    }
+
+    /// 唤起激活弹窗（任意界面可调用）
+    public func presentActivation() {
+        showActivationSheet = true
+    }
+
     // MARK: - Location Injection Session
 
     public func start(mode: SessionMode, durationOverrideSeconds: TimeInterval? = nil) {
+        // 预览模式：未激活时点击「开始定位」直接弹出激活页，不启动会话
+        guard isAppActivated else {
+            presentActivation()
+            return
+        }
         startSessionInternal(
             mode: mode,
             trajectoryDriver: nil,
@@ -1936,6 +1963,10 @@ public final class RelocViewModel: ObservableObject {
     }
 
     public func startRouteSession(durationOverrideSeconds: TimeInterval? = nil) {
+        guard isAppActivated else {
+            presentActivation()
+            return
+        }
         guard !snapshot.isRunning, plannedRoutePoints.count >= 2 else { return }
         isFreehandDrawing = false
         guard let driver = TrajectoryDriver(
@@ -1975,6 +2006,10 @@ public final class RelocViewModel: ObservableObject {
     }
 
     public func startJoystickSession(durationOverrideSeconds: TimeInterval? = nil) {
+        guard isAppActivated else {
+            presentActivation()
+            return
+        }
         guard !snapshot.isRunning else { return }
         isFreehandDrawing = false
         if let pending = pendingLocation {
@@ -2026,6 +2061,15 @@ public final class RelocViewModel: ObservableObject {
         joystickDriver: JoystickDriver?,
         durationOverrideSeconds: TimeInterval? = nil
     ) {
+        // 未激活时禁止启动定位会话（防止从快捷指令 / URL scheme 绕过 UI 按钮）
+        guard isAppActivated else {
+            showActivationSheet = true
+            isRouteSessionActive = false
+            trajectoryProgress = nil
+            isJoystickSessionActive = false
+            joystickProgress = nil
+            return
+        }
         guard !snapshot.isRunning else { return }
         guard let mfiSigner else {
             alertMessage = L10n.tr("error.mfi_unavailable")
