@@ -55,3 +55,52 @@ workflows:
           cd build && zip -r Dingloc_unsigned.ipa Payload
     artifacts:
       - build/Dingloc_unsigned.ipa
+
+  keygen-unsigned-ipa:
+    name: 激活码生成器 IPA (Dingloc Keygen)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    # 仅在生成器工程或本配置文件变动时自动构建，避免每次推送都白跑一次
+    when:
+      changeset:
+        includes:
+          - 'DinglocKeygen/'
+          - 'DinglocKeygen/**'
+          - 'codemagic.yaml'
+    scripts:
+      - name: 检查/安装 XcodeGen
+        script: |
+          if ! command -v xcodegen &> /dev/null; then
+            brew install xcodegen
+          fi
+      - name: 生成 Xcode 工程
+        script: cd DinglocKeygen && xcodegen generate
+      - name: 编译 Release（不签名）
+        script: |
+          cd DinglocKeygen && xcodebuild -project DinglocKeygen.xcodeproj \
+            -scheme DinglocKeygen \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+      - name: 打包 IPA
+        script: |
+          cd DinglocKeygen
+          APP_PATH=$(find build/DerivedData -name "*.app" -type d | head -n 1)
+          echo "找到 App：$APP_PATH"
+          mkdir -p build/Payload
+          cp -r "$APP_PATH" build/Payload/
+          cd build && zip -r DinglocKeygen_unsigned.ipa Payload
+    artifacts:
+      - DinglocKeygen/build/DinglocKeygen_unsigned.ipa
