@@ -1399,7 +1399,7 @@ public final class RelocViewModel: ObservableObject {
         return importGPXFile(from: url)
     }
 
-    /// Imports any pending files that iOS copied into `Documents/Inbox` (e.g. via Share Sheet / "Open in Reloc")
+    /// Imports any pending files that iOS copied into `Documents/Inbox` (e.g. via Share Sheet / "Open in Dingloc")
     /// including cold launches before SwiftUI attaches `.onOpenURL`.
     public func processPendingInboxFiles() {
         let fm = FileManager.default
@@ -3275,7 +3275,7 @@ public final class RelocViewModel: ObservableObject {
         start(mode: .send)
     }
 
-    /// Loads and starts a saved route by ID or name (used by App Intents and `reloc://route`).
+    /// Loads and starts a saved route by ID or name (used by App Intents and `dingloc://route`).
     @discardableResult
     public func startSavedRouteFromShortcut(
         routeID: String? = nil,
@@ -3325,13 +3325,13 @@ public final class RelocViewModel: ObservableObject {
         }
     }
 
-    /// Handles incoming `.gpx` / `.json` backup files (from Files / AirDrop / "Open in Reloc") as well as
-    /// `reloc://` URL commands:
-    /// - `reloc://start?lat=...&lon=...&alt=...&name=...&gcj02=0|1&refresh=0|1`
-    /// - `reloc://route?id=...&name=...&speed=...&refresh=0|1`
-    /// - `reloc://favorite?id=...&name=...&refresh=0|1`
-    /// - `reloc://stop?refresh=0|1`
-    /// - `reloc://refresh`
+    /// Handles incoming `.gpx` / `.json` backup files (from Files / AirDrop / "Open in Dingloc") as well as
+    /// `dingloc://` URL commands:
+    /// - `dingloc://start?lat=...&lon=...&alt=...&name=...&gcj02=0|1&refresh=0|1`
+    /// - `dingloc://route?id=...&name=...&speed=...&refresh=0|1`
+    /// - `dingloc://favorite?id=...&name=...&refresh=0|1`
+    /// - `dingloc://stop?refresh=0|1`
+    /// - `dingloc://refresh`
     public func handleIncomingURL(_ url: URL) {
         if url.isFileURL {
             Task { @MainActor [weak self] in
@@ -3339,7 +3339,8 @@ public final class RelocViewModel: ObservableObject {
             }
             return
         }
-        guard url.scheme?.lowercased() == "reloc" else { return }
+        guard let scheme = url.scheme?.lowercased(),
+              scheme == "dingloc" || scheme == "reloc" else { return }
         let action = (url.host ?? "").lowercased()
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let queryItems = components?.queryItems ?? []

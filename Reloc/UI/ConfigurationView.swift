@@ -7,7 +7,6 @@ struct ConfigurationView: View {
     @State private var copiedPrefsURL = false
     @State private var showProxyRulesSheet = false
     @State private var sharedFileItem: SharedFileItem?
-    @State private var showDeactivateConfirm = false
 
     var body: some View {
         NavigationStack {
@@ -43,31 +42,12 @@ struct ConfigurationView: View {
                     }
                     .tint(.primary)
 
-                    // 测试用：撤销本机激活，便于反复验证未激活预览与激活流程
-                    if viewModel.isAppActivated {
-                        Button(role: .destructive) {
-                            showDeactivateConfirm = true
-                        } label: {
-                            Label("撤销本机激活（测试用）", systemImage: "arrow.uturn.backward.circle")
-                                .font(.subheadline)
-                        }
-                    }
                 } header: {
                     Text("授权信息")
                 } footer: {
                     Text(viewModel.isAppActivated
                          ? "本设备已获得永久使用授权，无到期时间。"
                          : "当前为预览模式，可浏览全部界面；激活后即可使用定位功能。")
-                }
-                .alert("撤销激活", isPresented: $showDeactivateConfirm) {
-                    Button("取消", role: .cancel) { }
-                    Button("确认撤销", role: .destructive) {
-                        ActivationManager.shared.resetActivation()
-                        viewModel.refreshActivationStatus()
-                        RelocTheme.hapticSuccess()
-                    }
-                } message: {
-                    Text("设备将恢复为未激活状态，可重新体验预览模式并再次输入激活码验证。此操作仅影响本设备。")
                 }
 
                 Section {
