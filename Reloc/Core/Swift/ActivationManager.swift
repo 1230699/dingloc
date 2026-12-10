@@ -36,8 +36,11 @@ class ActivationManager {
         }
 
         // 生成当前设备的正确激活码
-        let deviceUUID = DeviceIdentifier.shared.getDeviceUUID()
-        let correctCode = generateActivationCode(for: deviceUUID)
+        // 注意：必须基于激活界面展示的 16 位设备ID（而非完整UUID），
+        // 否则与激活码生成工具的输入不一致，会导致永远无法激活
+        let deviceID = DeviceIdentifier.shared.getFormattedDeviceID()
+            .replacingOccurrences(of: "-", with: "")
+        let correctCode = generateActivationCode(for: deviceID)
 
         // 验证是否匹配
         if cleanCode == correctCode {
@@ -50,10 +53,10 @@ class ActivationManager {
     }
 
     /// 生成激活码（内部使用，与管理员工具使用相同算法）
-    /// - Parameter deviceUUID: 设备UUID
+    /// - Parameter deviceID: 16 位设备ID（无连字符，与激活界面展示的一致）
     /// - Returns: 16位激活码（无连字符）
-    func generateActivationCode(for deviceUUID: String) -> String {
-        let input = deviceUUID + secretKey
+    func generateActivationCode(for deviceID: String) -> String {
+        let input = deviceID.uppercased() + secretKey
         let inputData = Data(input.utf8)
 
         // 使用 HMAC-SHA256 生成哈希

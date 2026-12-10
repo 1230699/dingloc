@@ -29,25 +29,18 @@ def generate_activation_code(device_id: str) -> str:
     Returns:
         激活码（格式：XXXX-XXXX-XXXX-XXXX）
     """
-    # 移除连字符，获取原始UUID
-    clean_id = device_id.replace("-", "").replace(" ", "")
+    # 移除连字符和空格，转为大写
+    # 必须与 iOS 端输入保持一致：16 位设备ID（无连字符，大写）
+    clean_id = device_id.replace("-", "").replace(" ", "").upper()
 
-    # 还原完整UUID格式（添加连字符）
-    if len(clean_id) == 16:
-        # 16位格式，补充为32位
-        uuid = f"{clean_id}{clean_id}"
-    elif len(clean_id) == 32:
-        uuid = clean_id
-    else:
-        # 假设已经是完整UUID格式
-        uuid = clean_id
+    if len(clean_id) != 16:
+        raise ValueError(
+            f"设备ID必须是 16 位字符（当前 {len(clean_id)} 位），"
+            "格式：XXXX-XXXX-XXXX-XXXX"
+        )
 
-    # 格式化为标准UUID格式
-    if len(uuid) == 32:
-        uuid = f"{uuid[:8]}-{uuid[8:12]}-{uuid[12:16]}-{uuid[16:20]}-{uuid[20:32]}"
-
-    # 生成HMAC-SHA256签名
-    input_data = uuid + SECRET_KEY
+    # 生成HMAC-SHA256签名（输入 = 16位设备ID + 密钥，与 iOS 端完全一致）
+    input_data = clean_id + SECRET_KEY
     signature = hmac.new(
         SECRET_KEY.encode('utf-8'),
         input_data.encode('utf-8'),
