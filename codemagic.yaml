@@ -5,10 +5,8 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       xcode: latest
-      # 若采用「加密环境变量注入」方案，取消下面注释，并在 Codemagic 网页端
-      # App settings → Environment variables 中创建同名变量组 mfi_credentials
-      # groups:
-      #   - mfi_credentials
+      groups:
+        - mfi_credentials
     triggering:
       events:
         - push
